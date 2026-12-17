@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SK MEN'S ZONE | Streetwear & Menswear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-box" id="brandDisplay">
+        <img id="headerLogoImg" src="" alt="SK Logo" class="brand-logo hidden" />
+        <div class="brand-text-wrap">
+          <span class="brand-title" id="headerStoreName">SK MEN'S ZONE</span>
+          <span class="brand-sub" id="headerTagline">STREETWEAR & LUXURY ESSENTIALS</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="topCategoryNav">
+        <button class="cat-btn active" data-cat="ALL">ALL DROPS</button>
+        <button class="cat-btn" data-cat="T-Shirt">T-SHIRT</button>
+        <button class="cat-btn" data-cat="Shirt">SHIRT</button>
+        <button class="cat-btn" data-cat="Hoodies">HOODIES</button>
+        <button class="cat-btn" data-cat="Bottoms">BOTTOMS</button>
+        <button class="cat-btn" data-cat="Accessories">ACCESSORIES</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" placeholder="Search drops..." />
+        </div>
+        <button class="icon-btn bag-btn" id="openBagBtn" title="Shopping Bag">
+          BAG (<span id="bagCount">0</span>)
+        </button>
+        <a href="admin.html" class="admin-link-btn">ADMIN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner Slider -->
+  <section class="hero-section">
+    <div class="hero-slider" id="heroSlider"></div>
+    <button class="slider-arrow prev" id="prevSlide">&#10094;</button>
+    <button class="slider-arrow next" id="nextSlide">&#10095;</button>
+    <div class="slider-dots" id="sliderDots"></div>
+  </section>
+
+  <!-- Circle Shop Categories Section -->
+  <section class="circle-cat-section" id="categoryStripSection">
+    <div class="container">
+      <div class="circle-cat-head">
+        <p class="eyebrow">SHOP BY CATEGORY</p>
+        <h2 class="circle-sec-title">SHOP CATEGORIES</h2>
+      </div>
+      <div class="circle-cat-row" id="circleCategoriesRow"></div>
+    </div>
+  </section>
+
+  <!-- Products Grid Section -->
+  <main class="container main-section" id="catalogSection">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">FRESH COLLECTION</p>
+        <h2 class="section-title" id="currentCatTitle">ALL DROPS</h2>
+      </div>
+      <div class="sort-wrap">
+        <select id="sortSelect">
+          <option value="featured">Featured</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+  </main>
+
+  <!-- Floating WhatsApp Order Button -->
+  <a id="floatingWhatsappBtn" href="#" target="_blank" class="floating-wa-btn" title="Order on WhatsApp">
+    <span>WHATSAPP ORDER</span>
+  </a>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h3 class="footer-brand" id="footerStoreName">SK MEN'S ZONE</h3>
+        <p class="footer-desc">Premium t-shirts, shirts, hoodies, bottoms, and accessories crafted for everyday street culture.</p>
+        <div class="social-pills">
+          <a id="footerInstaLink" href="#" target="_blank" class="social-pill insta-pill">INSTAGRAM</a>
+          <a id="footerWaLink" href="#" target="_blank" class="social-pill wa-pill">WHATSAPP</a>
+        </div>
+      </div>
+      <div>
+        <h4>QUICK LINKS</h4>
+        <ul>
+          <li><a href="#categoryStripSection">Shop Categories</a></li>
+          <li><a href="#catalogSection">New Arrivals</a></li>
+          <li><a href="admin.html">Store Admin Panel</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>CONTACT & ORDER</h4>
+        <p>Phone: <a id="footerPhoneLink" href="tel:+917200048460">+91 72000 48460</a></p>
+        <p>WhatsApp Order: <a id="footerWhatsappText" href="#" target="_blank">+91 72000 48460</a></p>
+        <p>Email: <a id="footerEmailLink" href="mailto:skmenszone@gmail.com">skmenszone@gmail.com</a></p>
+        <p>Instagram: <a id="footerInstaHandle" href="#" target="_blank">skmenszone_idappadi</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; <span id="yearSpan"></span> <span id="copyrightName">SK MEN'S ZONE</span>. All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- Product Page (Flipkart style) -->
+  <div class="modal-backdrop hidden" id="quickViewModal">
+    <div class="modal-card quick-view-box pp-box">
+      <button class="close-modal pp-close" id="closeQuickView">&times;</button>
+      <div class="pp-grid">
+        <div class="pp-gallery">
+          <div class="pp-main-wrap">
+            <div class="pp-slides" id="ppSlides"></div>
+            <span class="pp-counter" id="ppCounter">1/1</span>
+            <button class="pp-arrow pp-prev" id="ppPrev" type="button">&#10094;</button>
+            <button class="pp-arrow pp-next" id="ppNext" type="button">&#10095;</button>
+          </div>
+          <div class="pp-dots" id="ppDots"></div>
+          <div class="pp-thumbs" id="ppThumbs"></div>
+        </div>
+        <div class="pp-info">
+          <span class="badge" id="qvBadge">NEW DROP</span>
+          <h2 id="qvTitle">Product Title</h2>
+          <div class="qv-price-row">
+            <span class="price" id="qvPrice">&#8377;999</span>
+            <span class="mrp" id="qvMrp">&#8377;1499</span>
+            <span class="off-pct" id="qvOff"></span>
+          </div>
+          <div class="size-block">
+            <label>SELECT SIZE:</label>
+            <div class="size-pills" id="qvSizes"></div>
+          </div>
+          <p class="qv-desc" id="qvDesc"></p>
+        </div>
+      </div>
+      <div class="pp-actionbar">
+        <button class="pp-btn pp-add" id="qvAddToBagBtn">ADD TO BAG</button>
+        <button class="pp-btn pp-buy" id="qvDirectWaBtn">BUY NOW</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-out Shopping Bag Drawer -->
+  <div class="drawer-backdrop hidden" id="bagBackdrop"></div>
+  <aside class="bag-drawer" id="bagDrawer">
+    <div class="bag-header">
+      <h3>YOUR BAG</h3>
+      <button class="close-modal" id="closeBagBtn">&times;</button>
+    </div>
+    <div class="bag-items" id="bagItemsContainer"></div>
+    <div class="bag-footer">
+      <div class="bag-total-row">
+        <span>SUBTOTAL</span>
+        <span id="bagSubtotal">₹0</span>
+      </div>
+      <button class="primary-btn full-btn" id="openCheckoutBtn">PROCEED TO CHECKOUT</button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop hidden" id="checkoutModal">
+    <div class="modal-card checkout-box">
+      <button class="close-modal" id="closeCheckoutBtn">&times;</button>
+      <h2>COMPLETE YOUR ORDER</h2>
+      <form id="checkoutForm" class="checkout-form">
+        <input type="text" id="custName" placeholder="Full Name *" required />
+        <input type="tel" id="custPhone" placeholder="Mobile / WhatsApp Number *" required />
+        <input type="email" id="custEmail" placeholder="Email Address (Optional)" />
+        <textarea id="custAddress" rows="3" placeholder="Full Delivery Address with Pincode *" required></textarea>
+        <select id="custPayment">
+          <option value="UPI / Online Payment">UPI / Online Payment</option>
+        </select>
+        <button type="submit" class="primary-btn full-btn">PLACE ORDER & SEND ON WHATSAPP</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/cloud.js"></script>
+  <script>loadAppScripts(['js/data.js', 'js/store.js']);</script>
+</body>
+</html>

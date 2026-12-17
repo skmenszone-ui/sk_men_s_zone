@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login & Studio | SK MEN'S ZONE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="admin-body">
+  <!-- Admin Login Gate (Username + Password) -->
+  <div class="pin-gate" id="pinGate">
+    <div class="lg-card">
+      <div class="lg-logo">
+        <img id="loginLogoImg" src="assets/logo/logo.jpg" alt="SK MEN'S ZONE Logo" />
+      </div>
+      <p class="lg-brand">SK MEN'S ZONE &bull; ADMIN STUDIO</p>
+
+      <div class="lg-tabs">
+        <button type="button" class="lg-tab active" id="modeSignInBtn"><span class="lg-dot"></span>SIGN IN</button>
+        <button type="button" class="lg-tab" id="modeForgotBtn"><span class="lg-dot"></span>FORGOT PASSWORD</button>
+      </div>
+
+      <!-- Sign In -->
+      <div id="signInView">
+        <div class="lg-group">
+          <label for="loginUserInput">Username</label>
+          <input type="text" id="loginUserInput" autocomplete="username" autocapitalize="none" spellcheck="false" />
+        </div>
+        <div class="lg-group">
+          <label for="loginPassInput">Password</label>
+          <div class="lg-pass-wrap">
+            <input type="password" id="loginPassInput" autocomplete="current-password" />
+            <button type="button" class="lg-eye" id="togglePassBtn">SHOW</button>
+          </div>
+        </div>
+        <label class="lg-check"><input type="checkbox" id="keepSignedIn" checked /> Keep me signed in</label>
+        <button type="button" class="lg-btn" id="signInBtn">Sign In</button>
+        <div class="lg-hr"></div>
+        <a href="#" class="lg-link" id="forgotLink">Forgot Password?</a>
+      </div>
+
+      <!-- Forgot Password -->
+      <div id="forgotView" class="hidden">
+        <p class="lg-hint">Username illa registered email enter pannunga. Password reset link email-ku varum.</p>
+        <div class="lg-group">
+          <label for="resetUserInput">Username or Email</label>
+          <input type="text" id="resetUserInput" autocomplete="username" autocapitalize="none" spellcheck="false" />
+        </div>
+        <button type="button" class="lg-btn" id="sendResetBtn">Send Reset Link</button>
+        <div class="lg-hr"></div>
+        <a href="#" class="lg-link" id="backToSignInLink">Back to Sign In</a>
+      </div>
+
+      <p id="otpStatusMsg" class="lg-status"></p>
+      <p class="pin-error hidden" id="pinError"></p>
+      <a href="index.html" class="lg-link lg-back">&larr; Back to Storefront</a>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="admin-wrapper hidden" id="adminDashboard">
+    <header class="admin-topbar">
+      <div class="container admin-top-inner">
+        <div class="admin-brand-left">
+          <img id="adminHeaderLogo" src="assets/logo/logo.jpg" alt="Logo" class="admin-top-logo" />
+          <div>
+            <span class="badge">ADMIN CONTROL CENTER</span>
+            <h1 class="admin-heading">SK MEN'S ZONE MANAGER</h1>
+          </div>
+        </div>
+        <div class="admin-top-btns">
+          <a href="index.html" class="secondary-btn" target="_blank">VIEW LIVE STORE &nearr;</a>
+          <button class="secondary-btn" id="logoutAdminBtn">LOGOUT</button>
+          <button class="danger-btn" id="resetDefaultBtn" title="Reset sample data">RESET DEMO</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container admin-main">
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>TOTAL PRODUCTS</span>
+          <h3 id="statProducts">0</h3>
+        </div>
+        <div class="stat-card">
+          <span>CIRCLE CATEGORIES</span>
+          <h3 id="statCategories">0</h3>
+        </div>
+        <div class="stat-card">
+          <span>CUSTOMER ORDERS</span>
+          <h3 id="statOrders">0</h3>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="productTab">1. Products (Add, Edit & Delete)</button>
+        <button class="tab-btn" data-tab="catTab">2. Circle Categories</button>
+        <button class="tab-btn" data-tab="bannerTab">3. Hero Banners</button>
+        <button class="tab-btn" data-tab="brandTab">4. Brand, Contact & Socials</button>
+        <button class="tab-btn" data-tab="ordersTab">5. Customer Orders</button>
+      </div>
+
+      <!-- TAB 1: PRODUCTS (ADD, EDIT & DELETE) -->
+      <section class="tab-panel" id="productTab">
+        <div class="panel-card">
+          <h2 id="prodFormHeading">ADD NEW PRODUCT</h2>
+          <form id="productForm" class="admin-form">
+            <input type="hidden" id="editProdId" />
+            <div class="form-row">
+              <div class="form-group">
+                <label>Product Name *</label>
+                <input type="text" id="prodName" placeholder="e.g. Sky Blue Casual Shirt" required />
+              </div>
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="prodCat"></select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Selling Price (₹) *</label>
+                <input type="number" id="prodPrice" placeholder="799" required />
+              </div>
+              <div class="form-group">
+                <label>Original MRP (₹)</label>
+                <input type="number" id="prodMrp" placeholder="1499" />
+              </div>
+              <div class="form-group">
+                <label>Badge</label>
+                <select id="prodBadge">
+                  <option value="NEW DROP">NEW DROP</option>
+                  <option value="TRENDING">TRENDING</option>
+                  <option value="SALE">SALE</option>
+                  <option value="">None</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="flex:1 1 100%;">
+                <label>Product Photos: 1st = FRONT, 2nd = BACK, 3rd = SIDE (max 6)</label>
+                <input type="file" id="prodFile" accept="image/*" multiple />
+                <div id="prodImgPreview" class="prod-img-preview"></div>
+                <small style="color:#b5ae9b;">Photos select pannunga. Order maatha ◀ click pannunga, remove panna ✕.</small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="flex:1 1 100%;">
+                <label>Or add image by path / URL (optional, e.g. assets/products/shirt1.jpg)</label>
+                <input type="text" id="prodPath" placeholder="assets/products/shirt-blue-check.jpg" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Available Sizes (comma separated)</label>
+                <input type="text" id="prodSizes" value="S, M, L, XL" />
+              </div>
+              <div class="form-group">
+                <label>Stock Status</label>
+                <select id="prodStock">
+                  <option value="true">In Stock</option>
+                  <option value="false">Sold Out</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="prodDesc" rows="2" placeholder="Fabric, fit, and styling details..."></textarea>
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" class="primary-btn" id="saveProdBtn">SAVE PRODUCT</button>
+              <button type="button" class="secondary-btn hidden" id="cancelEditBtn">CANCEL EDIT</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="inv-head-row">
+            <h2>PRODUCT INVENTORY (EDIT NAME, PRICE, IMAGE OR DELETE)</h2>
+            <select id="adminCatFilter" class="admin-filter-select">
+              <option value="ALL">All Categories</option>
+            </select>
+          </div>
+          <div class="admin-list-grid" id="adminProductList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CIRCLE CATEGORIES (ADD NEW + DIRECT CARD IMAGE/LABEL EDIT) -->
+      <section class="tab-panel hidden" id="catTab">
+        <div class="panel-card">
+          <h2>ADD NEW CIRCLE CATEGORY</h2>
+          <form id="addCircleCatForm" class="admin-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Category Label *</label>
+                <input type="text" id="newCatLabel" placeholder="e.g. JACKETS" required />
+              </div>
+              <div class="form-group">
+                <label>Filter Value / Category Key *</label>
+                <input type="text" id="newCatValue" placeholder="e.g. Jackets" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Circle Image Path / URL (e.g., assets/categories/jackets.jpg)</label>
+                <input type="text" id="newCatPath" placeholder="assets/categories/jackets.jpg" />
+              </div>
+              <div class="form-group">
+                <label>Or Upload Image</label>
+                <input type="file" id="newCatFile" accept="image/*" />
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">ADD CIRCLE CATEGORY</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h2>UPDATE CIRCLE CATEGORY IMAGES & LABELS</h2>
+          <div class="admin-list-grid" id="adminCircleCatList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HERO BANNERS -->
+      <section class="tab-panel hidden" id="bannerTab">
+        <div class="panel-card">
+          <h2 id="bannerFormHeading">ADD NEW HERO BANNER</h2>
+          <form id="bannerForm" class="admin-form">
+            <input type="hidden" id="editBannerId" />
+            <div class="form-row">
+              <div class="form-group">
+                <label>Banner Image Path / URL * (e.g., assets/banners/banner1.jpg)</label>
+                <input type="text" id="bannerPath" placeholder="assets/banners/banner1.jpg" />
+              </div>
+              <div class="form-group">
+                <label>Or Upload Banner Photo (Optional)</label>
+                <input type="file" id="bannerFile" accept="image/*" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Banner Headline</label>
+                <input type="text" id="bannerTitle" placeholder="NEW STREETWEAR DROP 2026" required />
+              </div>
+              <div class="form-group">
+                <label>Subtitle</label>
+                <input type="text" id="bannerSub" placeholder="Heavyweight 240 GSM Oversized Fits" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Button Text</label>
+                <input type="text" id="bannerBtnText" value="SHOP NOW" />
+              </div>
+              <div class="form-group">
+                <label>Target Category</label>
+                <select id="bannerCat">
+                  <option value="ALL">ALL DROPS</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="submit" class="primary-btn" id="saveBannerBtn">ADD BANNER SLIDE</button>
+              <button type="button" class="secondary-btn hidden" id="cancelBannerEditBtn">CANCEL EDIT</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h2>ACTIVE BANNERS</h2>
+          <div class="admin-list-grid" id="adminBannerList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BRAND, CONTACT & SOCIALS -->
+      <section class="tab-panel hidden" id="brandTab">
+        <div class="panel-card">
+          <h2>STORE LOGO, CONTACT & SOCIAL SETTINGS</h2>
+          <form id="brandForm" class="admin-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Store Name</label>
+                <input type="text" id="cfgStoreName" required />
+              </div>
+              <div class="form-group">
+                <label>Tagline</label>
+                <input type="text" id="cfgTagline" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Logo File Path / URL (e.g., assets/logo/logo.jpg)</label>
+                <input type="text" id="cfgLogoPath" placeholder="assets/logo/logo.jpg" />
+              </div>
+              <div class="form-group">
+                <label>Or Upload Logo Image (Optional)</label>
+                <input type="file" id="cfgLogoFile" accept="image/*" />
+              </div>
+            </div>
+
+            <div class="preview-strip">
+              <span>Current Logo Preview:</span>
+              <img id="cfgLogoPreview" src="" alt="Logo Preview" class="logo-preview-img hidden" />
+              <button type="button" class="small-btn danger-btn" id="removeLogoBtn">Remove Logo</button>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Phone Number (Display & Call, e.g. +91 72000 48460)</label>
+                <input type="text" id="cfgPhone" placeholder="+91 72000 48460" required />
+              </div>
+              <div class="form-group">
+                <label>WhatsApp Order Number (with country code, e.g. 91 72000 48460)</label>
+                <input type="text" id="cfgWhatsapp" placeholder="91 72000 48460" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Store Email Address</label>
+                <input type="email" id="cfgEmail" placeholder="skmenszone@gmail.com" required />
+              </div>
+              <div class="form-group">
+                <label>Instagram Profile URL</label>
+                <input type="url" id="cfgInstagramUrl" placeholder="https://www.instagram.com/skmenszone_idappadi/" />
+              </div>
+              <div class="form-group">
+                <label>Instagram Handle</label>
+                <input type="text" id="cfgInstagramHandle" placeholder="@skmenszone" />
+              </div>
+            </div>
+
+            <button type="submit" class="primary-btn">SAVE BRAND & CONTACT SETTINGS</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: ORDERS -->
+      <section class="tab-panel hidden" id="ordersTab">
+        <div class="panel-card">
+          <h2>CUSTOMER ORDERS</h2>
+          <div id="adminOrdersList" class="orders-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="js/cloud.js"></script>
+  <script>loadAppScripts(['js/data.js', 'js/admin.js']);</script>
+</body>
+</html>
